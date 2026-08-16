@@ -69,9 +69,14 @@ func (ss *SyncService) ReplayPending(maxAttempts int) (uploaded, skipped, failed
 			continue
 		}
 		if uploadErr := ss.replayEntry(e, now); uploadErr != nil {
+			// A failed replay must not fall through to the uploaded path:
+			// each entry is counted in exactly one bucket, the failure
+			// reason is retained, and the entry stays pending so it is
+			// retried on the next pass until Attempts reaches maxAttempts.
 			e.MarkFailed(uploadErr.Error(), maxAttempts)
 			ss.store.SaveSyncEntry(e)
 			failed++
+			continue
 		}
 		e.MarkUploaded(now)
 		ss.store.SaveSyncEntry(e)
