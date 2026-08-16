@@ -72,6 +72,7 @@ func (ss *SyncService) ReplayPending(maxAttempts int) (uploaded, skipped, failed
 			e.MarkFailed(uploadErr.Error(), maxAttempts)
 			ss.store.SaveSyncEntry(e)
 			failed++
+			continue
 		}
 		e.MarkUploaded(now)
 		ss.store.SaveSyncEntry(e)
